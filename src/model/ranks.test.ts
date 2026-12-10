@@ -122,9 +122,23 @@ describe('the completion curve', () => {
   });
 
   it('stops hard at 166 % of the target', () => {
-    expect([1, 2, 3, 4, 5, 6].map(maxSets)).toEqual([1, 3, 5, 6, 8, 10]);
+    expect([1, 2, 3, 4, 5, 6].map(maxSets)).toEqual([2, 3, 5, 6, 8, 10]);
     // Past the ceiling the share no longer moves – `maxSets` is what enforces it.
     expect(blockXp(6, 3, 40)).toBe(blockXp(5, 3, 40));
+  });
+
+  it('a single planned set allows exactly one extra set worth 10 %', () => {
+    expect([1, 2].map((c) => blockXp(c, 1, 40))).toEqual([40, 44]);
+    expect([1, 2].map((c) => blockXp(c, 1, 120))).toEqual([120, 132]);
+    expect([1, 2].map((c) => blockXp(c, 1, 30))).toEqual([30, 33]);
+    expect(blockXp(2, 1, 17)).toBe(19); // 10 % of 17, rounded
+    expect(blockXp(3, 1, 40)).toBe(44);
+
+    const day = dayOf(1);
+    let s = completed({ ...defaultPlan, days: [day] }, day);
+    for (let i = 0; i < 3; i++) s = withExtraSet(s, day.blocks[0].id);
+    expect(s.results[0].sets.length).toBe(2);
+    expect(sessionXp(s)).toBe(DAY_XP + 12);
   });
 
   it('splits the day budget without drift', () => {

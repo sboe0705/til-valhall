@@ -318,7 +318,7 @@ With `DAY_XP = 120`, `REST_XP = 20`, `MAX_RATIO = 5/3` and
 | block base: Day 1 (3 blocks) / Days 2–4 (2 blocks) | 40 / 60 XP |
 | 3-set block on base 40, 1…5 sets done | 6, 16, 40, 44, 46 XP |
 | 3-set block on base 120 (single-block day) | 18, 48, 120, 132, 138 XP |
-| `maxSets()` for 1…6 planned sets | 1, 3, 5, 6, 8, 10 |
+| `maxSets()` for 1…6 planned sets | 2, 3, 5, 6, 8, 10 (1 set: one extra, +10 %) |
 | `weeklyPotential`: `defaultPlan` / `weeklyPlan` / `defaultPlan` as weekly | 840 / 500 / 480 |
 | days needed for Konungr / Asgard / Odin | 7 / 27 / 306 |
 

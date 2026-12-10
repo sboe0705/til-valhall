@@ -255,8 +255,14 @@ for it – but not arbitrarily much. The same curve covers it: **+15 % at most**
 with a hard stop at 166 % of the target.
 
 ```ts
-maxSets(planned);   // 1→1, 2→3, 3→5, 4→6, 5→8, 6→10
+maxSets(planned);   // 1→2, 2→3, 3→5, 4→6, 5→8, 6→10
 ```
+
+**A single planned set is the one exception.** Under the 166 % rule it would get
+no extra set at all (a second set is already 200 %), so `maxSets(1)` is set to 2
+by hand and that one extra set is worth a flat `SINGLE_SET_EXTRA_SHARE` = 10 % of
+the block's base, rounded – 40 → 44, 120 → 132. The curve itself is untouched;
+the 10 % stay below its 15 % cap, so the day maximum of 138 XP still holds.
 
 `maxSets()` is a **hard ceiling**, not an asymptote: a curve that tends towards
 zero but never ends would be an incentive to overtrain; a visible full stop is

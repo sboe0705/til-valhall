@@ -146,6 +146,14 @@ export const REST_XP = 20;
 export const MAX_RATIO = 5 / 3;
 
 /**
+ * Surcharge of the one extra set a single-set block allows. `MAX_RATIO` leaves
+ * a one-set block no room (a second set would be 200 %), so it gets exactly one
+ * extra set worth 10 % of its base – below the curve's 15 % cap, so a day still
+ * tops out at 138 XP.
+ */
+export const SINGLE_SET_EXTRA_SHARE = 0.1;
+
+/**
  * Reference value for 100 % per ladder.
  *
  * `month` and `year` are **nominal**, not calendar-exact: a gapless 31-day month
@@ -170,6 +178,8 @@ export const SCOPE_MAX: Record<RankScope, number> = {
  */
 export function completionShare(completed: number, planned: number): number {
   if (planned <= 0 || completed <= 0) return 0;
+  // Single-set block: the curve has no room past the target, see `maxSets()`.
+  if (planned === 1 && completed > 1) return 1 + SINGLE_SET_EXTRA_SHARE;
   const p = Math.min(completed / planned, MAX_RATIO);
   // Cubic through (0,0), (⅓,.15), (⅔,.40), (1,1).
   if (p <= 1) return ((1.125 * p - 0.675) * p + 0.55) * p;
@@ -179,12 +189,15 @@ export function completionShare(completed: number, planned: number): number {
 }
 
 /**
- * Highest set number that still yields XP: 1→1, 2→3, 3→5, 4→6, 5→8, 6→10.
+ * Highest set number that still yields XP: 1→2, 2→3, 3→5, 4→6, 5→8, 6→10.
  *
  * A visible full stop is more honest than a curve that tends towards zero but
- * never ends – the latter would be an incentive to overtrain.
+ * never ends – the latter would be an incentive to overtrain. A single planned
+ * set is the one exception to the 166 % rule: it gets exactly one extra set
+ * (`SINGLE_SET_EXTRA_SHARE`), otherwise it could never earn an extra at all.
  */
 export function maxSets(planned: number): number {
+  if (planned === 1) return 2;
   return Math.floor((planned * 5) / 3);
 }
 
